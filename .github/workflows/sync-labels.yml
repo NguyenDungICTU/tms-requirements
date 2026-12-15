@@ -1,19 +1,32 @@
-mkdir -p .github/workflows
-cat << 'EOF' > .github/workflows/sync-labels.yml
 name: Sync Labels
 on:
   push:
     paths:
       - '.github/labels.yml'
+      - '.github/workflows/sync-labels.yml'
+  workflow_dispatch:
+
 permissions:
   issues: write
+
 jobs:
   sync:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: crazy-max/ghaction-github-labeler@v5
-        with:
-          yaml-file: .github/labels.yml
-          skip-delete: true
-EOF
+      - name: Create or update labels
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          python3 -c '
+          import yaml, subprocess
+          with open(".github/labels.yml", encoding="utf-8") as f:
+              labels = yaml.safe_load(f)
+          for l in labels:
+              subprocess.run([
+                  "gh", "label", "create", l["name"],
+                  "--color", str(l["color"]),
+                  "--description", l["description"],
+                  "--force"
+              ], check=True)
+          '
