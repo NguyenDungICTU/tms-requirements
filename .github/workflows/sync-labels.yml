@@ -1,0 +1,19 @@
+mkdir -p .github/workflows
+cat << 'EOF' > .github/workflows/sync-labels.yml
+name: Sync Labels
+on:
+  push:
+    paths:
+      - '.github/labels.yml'
+permissions:
+  issues: write
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: crazy-max/ghaction-github-labeler@v5
+        with:
+          yaml-file: .github/labels.yml
+          skip-delete: true
+EOF
