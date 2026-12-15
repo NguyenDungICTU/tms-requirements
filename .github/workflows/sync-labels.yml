@@ -2,7 +2,6 @@ name: Sync Labels
 on:
   push:
     paths:
-      - '.github/labels.yml'
       - '.github/workflows/sync-labels.yml'
   workflow_dispatch:
 
@@ -13,20 +12,41 @@ jobs:
   sync:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - name: Create or update labels
+      - name: Create or update TMS labels
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
         run: |
-          python3 -c '
-          import yaml, subprocess
-          with open(".github/labels.yml", encoding="utf-8") as f:
-              labels = yaml.safe_load(f)
-          for l in labels:
-              subprocess.run([
-                  "gh", "label", "create", l["name"],
-                  "--color", str(l["color"]),
-                  "--description", l["description"],
-                  "--force"
-              ], check=True)
-          '
+          python3 - << 'EOF'
+          import subprocess
+
+          labels = [
+              ("feature", "0E8A16", "FEAT — Tính năng sản phẩm"),
+              ("use-case", "1D76DB", "UC — Ca sử dụng"),
+              ("non-functional", "F9D0C4", "SUPL — Yêu cầu phi chức năng"),
+              ("bug", "D73A4A", "Bug report"),
+              ("change-request", "B60205", "CR — Yêu cầu thay đổi"),
+              ("NEED-01", "0B2E59", "Tự động hóa đăng ký môn"),
+              ("NEED-02", "0B2E59", "Minh bạch thông tin đào tạo"),
+              ("NEED-03", "0B2E59", "Cảnh báo học vụ sớm"),
+              ("P0-Critical", "B60205", "Must-have, blocker"),
+              ("P1-High", "D93F0B", "Must-have (nhưng không blocker)"),
+              ("P2-Medium", "FBCA04", "Should-have"),
+              ("P3-Low", "0E8A16", "Could-have / Nice-to-have"),
+              ("needs-analysis", "5319E7", "Cần BA phân tích"),
+              ("ready-for-dev", "006B75", "Đã sẵn sàng để dev code"),
+              ("in-progress", "FBCA04", "Đang được thực hiện"),
+              ("blocked", "D73A4A", "Bị chặn bởi dependency"),
+              ("FURPS-F", "BFDADC", "Functionality"),
+              ("FURPS-U", "BFDADC", "Usability"),
+              ("FURPS-R", "BFDADC", "Reliability"),
+              ("FURPS-P", "BFDADC", "Performance"),
+              ("FURPS-S", "BFDADC", "Supportability"),
+          ]
+
+          for name, color, desc in labels:
+              subprocess.run(
+                  ["gh", "label", "create", name, "--color", color, "--description", desc, "--force"],
+                  check=True
+              )
+          EOF
